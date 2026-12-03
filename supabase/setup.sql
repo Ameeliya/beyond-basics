@@ -5,6 +5,7 @@
 create table if not exists public.learner_progress (
   user_id uuid primary key references auth.users(id) on delete cascade,
   completed_lessons jsonb not null default '[]'::jsonb,
+  seen_new_lessons jsonb not null default '[]'::jsonb,
   updated_at timestamptz not null default now()
 );
 -- Safely align older installations that used text[] for completed_lessons.
@@ -13,6 +14,7 @@ alter table public.learner_progress alter column completed_lessons type jsonb
   using case when completed_lessons is null then '[]'::jsonb else to_jsonb(completed_lessons) end;
 alter table public.learner_progress alter column completed_lessons set default '[]'::jsonb;
 alter table public.learner_progress alter column completed_lessons set not null;
+alter table public.learner_progress add column if not exists seen_new_lessons jsonb not null default '[]'::jsonb;
 alter table public.learner_progress enable row level security;
 
 drop policy if exists "Students can read their own progress" on public.learner_progress;
