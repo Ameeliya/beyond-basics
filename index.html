@@ -318,7 +318,7 @@ function renderLessons(filter="all"){
  const previewNotice=document.getElementById("learningPreviewNotice");
  if(previewNotice)previewNotice.hidden=loggedIn;
  document.getElementById("page-learning")?.classList.toggle("learning-preview",!loggedIn);
- const lessons=content.lessons.filter(l=>filter==="all"||l.category===filter);
+ const lessons=content.lessons.filter(l=>filter==="all"||l.category===filter).sort((a,b)=>Number(b.id==="en-poster-comprehension")-Number(a.id==="en-poster-comprehension"));
  if(!lessons.length){grid.innerHTML='<div class="empty-state">No lessons in this category yet. Check back soon.</div>';return}
  grid.innerHTML=lessons.map(l=>`<article class="card lesson-card ${completed.has(l.id)?"completed-lesson":""}"><div class="lesson-meta"><span>${esc(l.category)}</span><span>${esc(l.duration)} min</span></div><h3>${esc(l.title)}</h3><p>${esc(l.summary)}</p><div><span class="tag">${esc(l.level)}</span> <span class="tag">${Array.isArray(l.activities)?l.activities.length:1} activities</span>${l.presentation?' <span class="tag">Slides included</span>':""}${completed.has(l.id)?' <span class="tag">Completed ✓</span>':""}</div><button class="btn btn-secondary" data-open-lesson="${esc(l.id)}" ${loggedIn?"":"disabled aria-disabled=\"true\""}>${loggedIn?(completed.has(l.id)?"Review lesson →":"Open lesson →"):"Sign in to open"}</button></article>`).join("");
  if(loggedIn)grid.querySelectorAll("[data-open-lesson]").forEach(b=>b.addEventListener("click",()=>openLesson(b.dataset.openLesson)));
